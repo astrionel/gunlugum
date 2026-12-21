@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light" data-site>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com">
+  <title>Günlüğüm</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Günlüğüm">
+  <meta name="theme-color" content="#f3eee6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="simge-192.png">
+  <link rel="apple-touch-icon" href="simge-180.png">
+</head>
+<body>
+  <div id="app">
+    <!-- Kenar çubuğu -->
+    <aside id="sidebar">
+      <div class="sidebar-top">
+        <div class="phone-head">
+          <h1>Günlüğüm</h1>
+          <button class="ghost icon-btn" type="button" data-press="export-btn" aria-label="Dışa aktar"><span class="icon" data-icon="share"></span></button>
+          <button class="ghost icon-btn" type="button" data-press="theme-btn" aria-label="Tema"><span class="icon" data-icon="moon"></span></button>
+          <button class="ghost icon-btn" type="button" data-press="settings-btn" aria-label="Ayarlar"><span class="icon" data-icon="settings"></span></button>
+        </div>
+        <div class="search">
+          <span class="icon" data-icon="search"></span>
+          <input id="search" type="search" placeholder="Yazılarda ara" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="filter">
+          <button id="filter-btn" class="filter-btn" type="button" aria-haspopup="listbox">
+            <span class="dot" id="filter-dot"></span>
+            <span id="filter-label">Tüm kategoriler</span>
+            <span class="icon small" data-icon="down"></span>
+          </button>
+        </div>
+      </div>
+      <nav id="entry-list" aria-label="Yazılar"></nav>
+      <button id="sync-line" class="sync-line" type="button" hidden></button>
+      <div class="sidebar-bottom">
+        <button id="new-entry" class="primary" type="button">
+          <span class="icon" data-icon="plus"></span> Yeni yazı
+        </button>
+        <button id="open-folder" class="ghost icon-btn" type="button" title="Yazıların bulunduğu klasörü aç">
+          <span class="icon" data-icon="folder"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Ana alan -->
+    <main id="main">
+      <header id="topbar">
+        <button id="phone-back" class="ghost" type="button"><span class="icon" data-icon="back"></span> Yazılar</button>
+        <button id="toggle-sidebar" class="ghost icon-btn" type="button" title="Kenar çubuğunu gizle / göster (Ctrl+\)">
+          <span class="icon" data-icon="sidebar"></span>
+        </button>
+        <div id="tabs" role="tablist"></div>
+        <button id="export-btn" class="ghost icon-btn" type="button" title="Yazıları dışa aktar">
+          <span class="icon" data-icon="share"></span>
+        </button>
+        <button id="settings-btn" class="ghost icon-btn" type="button" title="Ayarlar">
+          <span class="icon" data-icon="settings"></span>
+        </button>
+        <button id="theme-btn" class="ghost icon-btn" type="button" title="Tema">
+          <span class="icon" data-icon="moon"></span>
+        </button>
+      </header>
+
+      <section id="editor-area" hidden>
+        <div class="paper">
+          <div class="meta">
+            <input id="entry-title" class="entry-title" type="text" placeholder="Başlık" autocomplete="off" spellcheck="false" maxlength="120">
+            <div class="meta-row">
+              <button id="category-btn" class="chip" type="button" aria-haspopup="listbox">
+                <span class="dot"></span><span class="label"></span>
+                <span class="icon small" data-icon="down"></span>
+              </button>
+              <span id="entry-date" class="muted"></span>
+              <span class="spacer"></span>
+              <button id="delete-entry" class="ghost icon-btn danger" type="button" title="Yazıyı sil">
+                <span class="icon" data-icon="trash"></span>
+              </button>
+            </div>
+          </div>
+
+          <div id="toolbar" role="toolbar" aria-label="Biçimlendirme">
+            <button type="button" data-cmd="bold" title="Kalın (Ctrl+B)"><b>K</b></button>
+            <button type="button" data-cmd="italic" title="İtalik (Ctrl+I)"><i>İ</i></button>
+            <span class="sep"></span>
+            <button type="button" data-cmd="h1" title="Başlık (satır başında # ve boşluk)">H1</button>
+            <button type="button" data-cmd="h2" title="Alt başlık (satır başında ## ve boşluk)">H2</button>
+            <span class="sep"></span>
+            <button type="button" data-cmd="ul" title="Madde listesi (satır başında - ve boşluk)"><span class="icon" data-icon="list"></span></button>
+            <button type="button" data-cmd="quote" title="Alıntı (satır başında > ve boşluk)"><span class="icon" data-icon="quote"></span></button>
+          </div>
+
+          <div id="editor" class="prose" contenteditable="true" spellcheck="false"
+               data-placeholder="Aklından geçenleri yaz…" aria-label="Yazı alanı"></div>
+        </div>
+      </section>
+
+      <section id="empty-state" hidden>
+        <div class="empty-inner">
+          <h1>Bugün aklından neler geçiyor?</h1>
+          <p class="muted">Yeni bir sayfa aç ve yazmaya başla. Her şey otomatik kaydedilir.</p>
+          <button id="empty-new" class="primary" type="button"><span class="icon" data-icon="plus"></span> Yeni yazı</button>
+        </div>
+      </section>
+
+      <section id="export-area" hidden>
+        <div class="export-page">
+          <div class="an-head">
+            <h1>Dışa aktar</h1>
+            <button id="an-close" class="ghost icon-btn" type="button" title="Yazıya dön (Esc)"><span class="icon" data-icon="x"></span></button>
+          </div>
+
+          <div class="an-card">
+            <div class="an-card-title">Kapsam</div>
+            <div class="seg" id="an-kind" role="radiogroup" aria-label="Kapsam">
+              <button type="button" data-kind="entry" role="radio">Bu yazı</button>
+              <button type="button" data-kind="day" role="radio">Tek gün</button>
+              <button type="button" data-kind="range" role="radio">Tarih aralığı</button>
+              <button type="button" data-kind="all" role="radio">Tümü</button>
+            </div>
+            <div id="an-entry-row" class="an-row"></div>
+            <div id="an-day-row" class="an-row">
+              <input type="date" id="an-day" class="an-input" aria-label="Gün">
+            </div>
+            <div id="an-range-row" class="an-row">
+              <input type="date" id="an-from" class="an-input" aria-label="Başlangıç">
+              <span class="muted">–</span>
+              <input type="date" id="an-to" class="an-input" aria-label="Bitiş">
+              <div class="presets" id="an-presets">
+                <button type="button" class="chip" data-preset="7">Son 7 gün</button>
+                <button type="button" class="chip" data-preset="30">Son 30 gün</button>
+                <button type="button" class="chip" data-preset="90">Son 3 ay</button>
+                <button type="button" class="chip" data-preset="year">Bu yıl</button>
+              </div>
+            </div>
+            <div id="an-cat-row" class="an-row an-cats-row">
+              <span class="an-sub">Kategoriler</span>
+              <div id="an-cats" class="cat-chips"></div>
+            </div>
+            <div id="an-summary" class="an-summary muted"></div>
+          </div>
+
+          <div class="an-card">
+            <div class="an-card-title">Metin</div>
+            <p class="muted small-text">Seçtiğin yazılar tek bir metinde birleşir. Panoya kopyalayıp Claude, ChatGPT gibi bir yapay zekâya yapıştırabilir ya da dosya olarak kaydedebilirsin. Dışa aktarılan metin kendiliğinden hiçbir yere gönderilmez.</p>
+            <label class="check-row"><input type="checkbox" id="an-prompt-on"> Başına hazır istem ekle</label>
+            <div id="an-prompt-box" class="an-indent">
+              <textarea id="an-prompt" class="an-input" rows="8" spellcheck="false" aria-label="Hazır istem"></textarea>
+              <button id="an-prompt-reset" class="ghost link-btn" type="button">Varsayılan isteme dön</button>
+            </div>
+            <label class="check-row"><input type="checkbox" id="an-anon-on"> Kişi adlarını gizle</label>
+            <div id="an-anon-box" class="an-indent">
+              <input id="an-anon" class="an-input wide" type="text" spellcheck="false" placeholder="Gizlenecek adlar, virgülle ayır: Ayşe, Mehmet Bey">
+              <p class="muted tiny">Adlar “Kişi A”, “Kişi B” olarak değişir; “Ayşe'yle” gibi ekli hâller de yakalanır. Eşleşme listesi yalnızca sende kalır.</p>
+            </div>
+            <div class="an-actions">
+              <button id="an-copy" class="primary" type="button"><span class="icon" data-icon="copy"></span> Panoya kopyala</button>
+              <button id="an-save" class="ghost bordered" type="button"><span class="icon" data-icon="save"></span> Dosyaya kaydet</button>
+            </div>
+            <details id="an-preview-box">
+              <summary>Önizleme</summary>
+              <pre id="an-preview"></pre>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <footer id="statusbar">
+        <span id="save-status" class="muted"></span>
+        <span class="spacer"></span>
+        <span id="word-count" class="muted"></span>
+        <button id="toggle-words" class="ghost icon-btn" type="button" title="Kelime sayısını gizle / göster">
+          <span class="icon small" data-icon="eye"></span>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Açılır listeler ve pencereler -->
+  <div id="popover" class="popover" hidden></div>
+
+  <div id="modal-backdrop" hidden>
+    <div id="categories-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="cat-title">
+      <div class="modal-head">
+        <h2 id="cat-title">Kategoriler</h2>
+        <button id="cat-close" class="ghost icon-btn" type="button" title="Kapat"><span class="icon" data-icon="x"></span></button>
+      </div>
+      <p class="muted small-text">Başlık vermediğin yazılar, kategorisinin adıyla kaydedilir.</p>
+      <div id="cat-list"></div>
+      <button id="cat-add" class="ghost add-cat" type="button"><span class="icon" data-icon="plus"></span> Kategori ekle</button>
+    </div>
+  </div>
+
+  <div id="settings-backdrop" hidden>
+    <div id="settings-modal" class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-head">
+        <h2 id="settings-title">Ayarlar</h2>
+        <button id="settings-close" class="ghost icon-btn" type="button" title="Kapat"><span class="icon" data-icon="x"></span></button>
+      </div>
+      <div id="settings-body"></div>
+    </div>
+  </div>
+
+  <div id="confirm-backdrop" hidden>
+    <div class="modal confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text">
+      <p id="confirm-text"></p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel" class="ghost" type="button">Vazgeç</button>
+        <button id="confirm-ok" class="danger-btn" type="button">Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <script src="export.js"></script>
+  <script src="sync.js"></script>
+  <script src="web-api.js"></script>
+  <script src="icons.js"></script>
+  <script src="markdown.js"></script>
+  <script src="editor.js"></script>
+  <script src="export-view.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="sync-ui.js"></script>
+  <script src="settings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
