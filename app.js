@@ -627,6 +627,7 @@
     const mode = state.prefs.theme || 'system';
     const dark = mode === 'dark' || (mode === 'system' && media.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    if (api.web) try { localStorage.setItem('tema', dark ? 'dark' : 'light'); } catch { /* */ }
     if (window.api.setTitleBarColors) {
       const cs = getComputedStyle(document.documentElement);
       window.api.setTitleBarColors(cs.getPropertyValue('--bg').trim(), cs.getPropertyValue('--text-soft').trim());

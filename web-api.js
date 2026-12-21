@@ -2,6 +2,8 @@
 // kendi veritabanında (IndexedDB) durur. Aynı arayüz iki yerde de çalışır.
 (function () {
   if (window.api) return;
+  // Son tema, veritabanı açılmadan uygulanır; koyu temada açılışta beyaz parlamasın.
+  try { if (localStorage.getItem('tema') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch { /* */ }
   const clone = (v) => JSON.parse(JSON.stringify(v));
   const DEFAULT_CATS = [{ id: 'bilinc-akisi', name: 'Bilinç akışı', color: '#c0705a' }];
 
