@@ -411,8 +411,9 @@ button.ghost.bordered.set-danger:disabled { opacity: .45; cursor: default; }
   html, body { overscroll-behavior: none; }
   body { font-size: 16px; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
   #app { position: fixed; inset: 0; height: auto; padding-top: env(safe-area-inset-top, 0px); background: var(--sidebar); }
-  body.show-main #app { background: var(--bg); }
-  body:not(.show-main) { background: var(--sidebar); }
+  /* iPhone üst şeridin rengini açılışta bir kez alıyor: telefonda her ekran aynı renkte olmalı. */
+  body { background: var(--sidebar); }
+  #main { --bg: var(--sidebar); }
   #sidebar { width: 100%; border-right: 0; transition: none; }
   body.sidebar-hidden #sidebar { margin-left: 0; }
   #main, body.show-main #sidebar { display: none; }
