@@ -782,6 +782,53 @@
     document.activeElement?.blur();
     if (state.active) closeTab(state.active);
   });
+  // Ekranın sol kenarından sağa kaydırınca listeye döner.
+  {
+    const main = $('#main');
+    let start = null; // { id, x, y, t }
+    let dx = 0;
+    let settling = false;
+    const settle = (back) => {
+      settling = true;
+      start = null;
+      main.style.transition = 'transform .2s ease-out';
+      main.style.transform = `translateX(${back ? '100%' : '0'})`;
+      setTimeout(() => {
+        if (back) $('#phone-back').click();
+        main.style.transition = main.style.transform = '';
+        document.body.classList.remove('swiping');
+        settling = false;
+      }, 210);
+    };
+    const swiping = () => document.body.classList.contains('swiping');
+    main.addEventListener('touchstart', (ev) => {
+      if (settling || swiping()) return;
+      const t = ev.touches[0];
+      start = phone.matches && ev.touches.length === 1 && t.clientX <= 30 ? { id: t.identifier, x: t.clientX, y: t.clientY, t: ev.timeStamp } : null;
+      dx = 0;
+    }, { passive: true });
+    main.addEventListener('touchmove', (ev) => {
+      if (!start) return;
+      const t = [...ev.touches].find((x) => x.identifier === start.id);
+      if (!t) return;
+      dx = Math.max(0, t.clientX - start.x);
+      if (!swiping()) {
+        const dy = Math.abs(t.clientY - start.y);
+        if (dy > 10 && dy > dx) { start = null; return; } // yukarı aşağı kaydırma
+        if (dx < 10 || dx <= dy) return;
+        document.body.classList.add('swiping');
+      }
+      if (ev.cancelable) ev.preventDefault();
+      main.style.transform = `translateX(${dx}px)`;
+    }, { passive: false });
+    main.addEventListener('touchend', (ev) => {
+      if (!start || [...ev.touches].some((x) => x.identifier === start.id)) return;
+      if (!swiping()) { start = null; return; }
+      const fast = dx > 40 && dx / Math.max(1, ev.timeStamp - start.t) > 0.5;
+      settle(fast || dx > window.innerWidth * 0.35);
+    });
+    main.addEventListener('touchcancel', () => { if (start && swiping()) settle(false); else start = null; });
+  }
   phone.addEventListener('change', renderAll);
   if (api.web) {
     // Uygulama arka plana atılınca bekleyenleri hemen yaz (iPhone sonradan durdurabilir).
