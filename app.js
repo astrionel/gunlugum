@@ -308,7 +308,7 @@
       html += `<div class="month-label">${MONTHS[m - 1]} ${y}</div>`;
       for (const [dk, entries] of days) {
         const d = new Date(entries[0].created);
-        const label = dk === tk ? 'Bugün' : dk === yk ? 'Dün' : `${d.getDate()} ${DAYS[d.getDay()]}`;
+        const label = dk === tk ? 'Bugün' : dk === yk ? 'Dün' : `${d.getDate()} ${MONTHS[d.getMonth()]}`;
         const open = !!q || state.openDays.has(dk);
         html += `<button class="day-row${open ? ' open' : ''}" data-day="${dk}" type="button">` +
           `<span class="icon small chev" data-icon="chevron"></span><span>${esc(label)}</span>` +
