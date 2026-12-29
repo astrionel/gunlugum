@@ -106,7 +106,7 @@
   }
 
   // ---------- Editör ----------
-  function create(el, { onChange, onSelection } = {}) {
+  function create(el, { onChange, onSelection, autoText } = {}) {
     const exec = (cmd, val) => document.execCommand(cmd, false, val);
     try { exec('defaultParagraphSeparator', 'p'); exec('styleWithCSS', false); } catch { /* yok say */ }
 
@@ -288,6 +288,52 @@
       const map = { '#': 'h1', '##': 'h2', '-': 'ul', '*': 'ul', '>': 'quote' };
       setBlock(map[m[1]]);
       return true;
+    }
+
+    // Bilgisayarda çift boşluk → nokta, cümle başı → büyük harf. Telefonda klavye zaten yapıyor.
+    if (autoText) {
+      let spaced = false; // son basılan tuş boşluktu
+      let capped = null; // az önce büyütülen harfin yeri
+      let keep = null; // büyütme silindi: orada yazılan harf olduğu gibi kalsın
+      let busy = false;
+      const insert = (e, text) => { e.preventDefault(); busy = true; try { exec('insertText', text); } finally { busy = false; } };
+      const reset = () => { spaced = false; capped = keep = null; };
+      el.addEventListener('beforeinput', (e) => {
+        if (busy) return;
+        const sel = window.getSelection();
+        const line = sel.rangeCount ? lineOf(sel.getRangeAt(0).startContainer) : null;
+        let before = '';
+        if (line) {
+          const r = document.createRange();
+          r.selectNodeContents(line);
+          r.setEnd(sel.getRangeAt(0).startContainer, sel.getRangeAt(0).startOffset);
+          before = r.toString();
+        }
+        const at = before.length;
+        const wasSpaced = spaced, wasCapped = capped, kept = keep;
+        reset();
+        if (e.inputType === 'deleteContentBackward') {
+          if (sel.isCollapsed && wasCapped && wasCapped.line === line && wasCapped.at === at - 1) keep = wasCapped;
+          return;
+        }
+        if (e.inputType !== 'insertText' || e.isComposing || !e.data) return;
+        if (e.data === ' ') {
+          if (wasSpaced && sel.isCollapsed && MD.endsWithWordSpace(before)) {
+            sel.modify('extend', 'backward', 'character');
+            insert(e, '. ');
+          } else spaced = true;
+          return;
+        }
+        if (!/^\p{Ll}$/u.test(e.data) || !MD.startsSentence(before)) return;
+        if (kept && kept.line === line && kept.at === at) return;
+        const up = e.data.toLocaleUpperCase('tr');
+        if (up === e.data || up.length !== 1) return;
+        insert(e, up);
+        capped = { line: caretLine(), at };
+      });
+      el.addEventListener('mousedown', reset);
+      el.addEventListener('blur', reset);
+      el.addEventListener('keydown', (e) => { if (/^(Arrow|Home|End|Page)/.test(e.key)) reset(); });
     }
 
     el.addEventListener('input', (e) => {

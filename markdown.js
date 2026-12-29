@@ -213,5 +213,25 @@
     return m ? m.length : 0;
   }
 
-  return { toMarkdown, fromMarkdown, toHtml, toPlain, mdToPlain, countWords, normalizeRuns };
+  // ---------- Yazarken düzeltme (bilgisayar) ----------
+  const ABBR = new Set(['örn', 'bkz', 'vs', 'vb', 'dr', 'prof', 'doç', 'av', 'sn', 'bijv']);
+  const plainSpaces = (s) => String(s || '').replace(/\u200b/g, '').replace(/\u00a0/g, ' ');
+  // Satırın imleçten önceki kısmına bakar: buraya yazılacak harf cümle başı mı?
+  function startsSentence(before) {
+    const s = plainSpaces(before).replace(/["'“‘(\[«]+$/, '');
+    if (/^\s*[-–—]?\s*$/.test(s)) return true;
+    const m = s.match(/(\S+)\s+$/);
+    if (!m) return false;
+    const w = m[1].replace(/["'”’)\]»]+$/, '');
+    if (/[!?]$/.test(w)) return true;
+    if (!/[^.]\.$/.test(w)) return false; // "..." cümleyi bitirmeyebilir
+    if (/^\(?\d{1,2}\.$/.test(w) || /\p{L}\.\p{L}+\.$/u.test(w)) return false; // 3. sınıf, M.Ö.
+    return !ABBR.has(w.slice(0, -1).replace(/^["'“‘(\[«]+/, '').toLocaleLowerCase('tr'));
+  }
+  // İkinci boşluk nokta olsun mu: "kelime " → evet.
+  function endsWithWordSpace(before) {
+    return /[\p{L}\p{N}"'”’)\]»%] $/u.test(plainSpaces(before));
+  }
+
+  return { startsSentence, endsWithWordSpace, toMarkdown, fromMarkdown, toHtml, toPlain, mdToPlain, countWords, normalizeRuns };
 });

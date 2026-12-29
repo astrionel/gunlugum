@@ -62,6 +62,7 @@
 
   // ---------- Editör ----------
   const editor = Editor.create($('#editor'), {
+    autoText: !api.web,
     onChange: () => {
       const e = state.entries.get(state.active);
       if (!e) return;
@@ -633,7 +634,8 @@
       window.api.setTitleBarColors(cs.getPropertyValue('--bg').trim(), cs.getPropertyValue('--text-soft').trim());
     }
     const bar = getComputedStyle(document.documentElement).getPropertyValue('--sidebar').trim();
-    document.querySelectorAll('meta[name=theme-color]').forEach((m) => { m.content = bar; });
+    // Etiket yenisiyle değiştirilir: iPhone yalnızca içeriği değişen etiketi gözden kaçırabiliyor.
+    document.querySelectorAll('meta[name=theme-color]').forEach((m) => { const n = m.cloneNode(); n.content = bar; m.replaceWith(n); });
     const btn = $('#theme-btn');
     btn.querySelector('.icon').dataset.icon = mode === 'system' ? 'auto' : mode === 'dark' ? 'moon' : 'sun';
     btn.title = `Tema: ${mode === 'system' ? 'Sistem' : mode === 'dark' ? 'Koyu' : 'Açık'} (değiştirmek için tıkla)`;
